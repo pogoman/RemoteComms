@@ -39,7 +39,9 @@ public class RemoteContactIntel extends ContactIntel {
 		if (Global.getSector().getIntel().isInShowMap()) {
 			return "Open the Intel screen to message a contact.";
 		}
-		if (Global.getSector().getCampaignUI().isShowingDialog()) {
+		// isShowingDialog() is true for the Intel screen itself; a real conversation
+		// (docked, or mid-call) is an encounter dialog
+		if (Global.getSector().getCampaignUI().getCurrentInteractionDialog() != null) {
 			return "Not available while you are already in a conversation.";
 		}
 		if (market == null || market.getPrimaryEntity() == null) {
@@ -48,14 +50,35 @@ public class RemoteContactIntel extends ContactIntel {
 		return RadioRange.whyUnreachable(market);
 	}
 
+	/** True while vanilla's createSmallDescription is laying out this item's panel. */
+	private transient boolean buildingDescription = false;
+
 	@Override
 	public void createSmallDescription(TooltipMakerAPI info, float width, float height) {
-		super.createSmallDescription(info, width, height);
-		if (!canHaveButton()) return;
+		buildingDescription = true;
+		try {
+			super.createSmallDescription(info, width, height);
+		} finally {
+			buildingDescription = false;
+		}
+	}
 
+	/**
+	 * Vanilla adds "Delete contact" last, through this method. Slot "Message
+	 * contact" in just before it, so it sits between Suspend and Delete.
+	 */
+	@Override
+	public ButtonAPI addGenericButton(TooltipMakerAPI info, float width, String text, Object data) {
+		if (buildingDescription && BUTTON_DELETE.equals(data) && canHaveButton()) {
+			addMessageButton(info, width);
+			info.addSpacer(-10f); // the same gap vanilla leaves before Delete
+		}
+		return super.addGenericButton(info, width, text, data);
+	}
+
+	private void addMessageButton(TooltipMakerAPI info, float width) {
 		final String reason = whyCannotMessage();
-		info.addSpacer(-10f);
-		ButtonAPI button = addGenericButton(info, width, "Message contact", BUTTON_MESSAGE);
+		ButtonAPI button = super.addGenericButton(info, width, "Message contact", BUTTON_MESSAGE);
 		button.setShortcut(Keyboard.KEY_H, true);
 		if (reason != null) button.setEnabled(false);
 

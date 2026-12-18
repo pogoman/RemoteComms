@@ -74,7 +74,7 @@ class CargoStash {
 		public boolean runWhilePaused() { return true; }
 		public void advance(float amount) {
 			if (stash == null && !ContactLinkPlugin.hasOpenLink()) return;
-			if (!Global.getSector().getCampaignUI().isShowingDialog()) {
+			if (ContactLinkPlugin.linkClosed() || !Global.getSector().getCampaignUI().isShowingDialog()) {
 				restore();
 				ContactLinkPlugin.cleanUpAfterLink();
 			}

@@ -31,6 +31,12 @@ public class ContactLinkPlugin extends RuleBasedInteractionDialogPluginImpl {
 
 	/** Entity of the call in progress, so it can be cleaned up however the dialog closes. */
 	private static SectorEntityToken openLink = null;
+	/**
+	 * The call's dialog. A call opened from the Intel screen is a sub-dialog of
+	 * that screen, so "is a dialog showing" stays true after it closes: ask the
+	 * dialog itself instead.
+	 */
+	private static InteractionDialogAPI linkDialog = null;
 
 	private final PersonAPI person;
 	private final SectorEntityToken entity;
@@ -50,6 +56,7 @@ public class ContactLinkPlugin extends RuleBasedInteractionDialogPluginImpl {
 	public void init(InteractionDialogAPI dialog) {
 		this.dialog = dialog;
 		openLink = entity;
+		linkDialog = dialog;
 
 		// keeps the colony's own docking menu out of the way when the conversation ends
 		entity.getMemoryWithoutUpdate().set("$menuState", MENU_STATE, 0f);
@@ -134,11 +141,17 @@ public class ContactLinkPlugin extends RuleBasedInteractionDialogPluginImpl {
 		return openLink != null;
 	}
 
+	/** True once the call's dialog has been closed, by any route. */
+	static boolean linkClosed() {
+		return openLink != null && linkDialog != null && linkDialog.isBeingDismissed2();
+	}
+
 	/** Gives the cargo back and resets the colony the call went through. Safe to call twice. */
 	static void cleanUpAfterLink() {
 		CargoStash.restore();
 		SectorEntityToken entity = openLink;
 		openLink = null;
+		linkDialog = null;
 		if (entity == null) return;
 		entity.setActivePerson(null);
 		MemoryAPI memory = entity.getMemoryWithoutUpdate();
@@ -150,5 +163,6 @@ public class ContactLinkPlugin extends RuleBasedInteractionDialogPluginImpl {
 	/** Drop state left over from a different game session (a save was loaded). */
 	static void forget() {
 		openLink = null;
+		linkDialog = null;
 	}
 }
