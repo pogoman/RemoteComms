@@ -71,6 +71,26 @@ public class RAPConfig {
 		return blockedOptions;
 	}
 
+	private static Set<String> extraStations = null;
+
+	/**
+	 * Entity ids of stations whose market is kept out of the economy (so the normal
+	 * scan never finds it) but that can still be hailed (settings.json "rap_extraStations").
+	 */
+	public static Set<String> extraStations() {
+		if (extraStations == null) {
+			Set<String> set = new HashSet<String>();
+			try {
+				JSONArray arr = Global.getSettings().getJSONArray("rap_extraStations");
+				for (int n = 0; n < arr.length(); n++) set.add(arr.getString(n));
+			} catch (Throwable t) {
+				set.add("station_galatia_academy");
+			}
+			extraStations = set;
+		}
+		return extraStations;
+	}
+
 	private static Set<String> excluded = null;
 
 	/** Faction ids whose markets can never be hailed (settings.json "rap_excludedFactions"). */

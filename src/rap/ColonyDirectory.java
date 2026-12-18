@@ -61,7 +61,7 @@ final class ColonyDirectory implements EveryFrameScript {
 		IntelManagerAPI manager = Global.getSector().getIntelManager();
 		Set<String> seen = new HashSet<String>();
 
-		for (MarketAPI market : Global.getSector().getEconomy().getMarketsCopy()) {
+		for (MarketAPI market : RadioRange.markets()) {
 			if (!RadioRange.eligible(market)) continue;
 			seen.add(market.getId());
 			ColonyCommsIntel item = items.get(market.getId());

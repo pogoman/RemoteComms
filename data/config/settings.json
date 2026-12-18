@@ -38,6 +38,10 @@
 		"nex_bShip_start", "nex_bShip_pickShip",
 	],
 
+	# Stations that run their own market outside the economy, which the normal scan
+	# misses, but that can still be hailed. Entity ids; hidden until discovered.
+	"rap_extraStations": ["station_galatia_academy"],
+
 	# Factions whose worlds can never be hailed or listed, on top of any faction
 	# that is not shown in the intel screen's faction list.
 	"rap_excludedFactions": ["threat"],

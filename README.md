@@ -16,7 +16,7 @@ Talk, pick up missions and progress quests without flying there.
 
 ## Settings
 
-In-game via LunaLib (optional), or `data/config/settings.json` without it: relay requirement, hyperspace range, network-wide vs local-only reach, the contact button, and the handover block. The list of blocked ship-handover options (`rap_blockedOptions`) is in `settings.json`; add option ids from other mods there.
+In-game via LunaLib (optional), or `data/config/settings.json` without it: relay requirement, hyperspace range, network-wide vs local-only reach, the contact button, and the handover block. The list of blocked ship-handover options (`rap_blockedOptions`) is in `settings.json`; add option ids from other mods there. So is `rap_extraStations`, for stations like Galatia Academy that run their own market outside the economy and would otherwise be missed.
 
 ## Compatibility
 

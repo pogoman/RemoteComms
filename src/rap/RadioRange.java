@@ -79,7 +79,7 @@ class RadioRange {
 
 		if (!r.inRange) return r;
 
-		for (MarketAPI market : Global.getSector().getEconomy().getMarketsCopy()) {
+		for (MarketAPI market : markets()) {
 			if (!eligible(market)) continue;
 			SectorEntityToken entity = market.getPrimaryEntity();
 			LocationAPI loc = entity.getContainingLocation();
@@ -140,11 +140,31 @@ class RadioRange {
 		return null;
 	}
 
+	/** Every market in the economy, plus the extra stations whose market is kept outside it. */
+	static List<MarketAPI> markets() {
+		List<MarketAPI> list = Global.getSector().getEconomy().getMarketsCopy();
+		for (String id : RAPConfig.extraStations()) {
+			SectorEntityToken entity = Global.getSector().getEntityById(id);
+			MarketAPI market = entity == null ? null : entity.getMarket();
+			if (market != null && !list.contains(market)) list.add(market);
+		}
+		return list;
+	}
+
+	/** An extra station (settings "rap_extraStations") the player has found. */
+	private static boolean isKnownExtraStation(MarketAPI market) {
+		SectorEntityToken entity = market.getPrimaryEntity();
+		if (entity == null || !RAPConfig.extraStations().contains(entity.getId())) return false;
+		return !entity.isDiscoverable() && entity.getMarket() == market;
+	}
+
 	static boolean eligible(MarketAPI market) {
 		if (market == null) return false;
-		if (market.isHidden()) return false;
 		if (market.isPlanetConditionMarketOnly()) return false;
-		if (!market.isInEconomy()) return false;
+		if (market.isHidden() || !market.isInEconomy()) {
+			// hidden bases stay hidden; only stations listed in settings get through
+			if (!isKnownExtraStation(market)) return false;
+		}
 		if (market.getPrimaryEntity() == null) return false;
 		if (market.getPrimaryEntity().getContainingLocation() == null) return false;
 		if (market.getFaction() == null || market.getFaction().isNeutralFaction()) return false;
