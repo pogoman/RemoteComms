@@ -1,0 +1,11 @@
+{
+	"id": "remotecomms",
+	"name": "Remote Comms",
+	"author": "Tristan",
+	"version": "0.1.0",
+	"description": "Space travel was invented, and now so are telephones. Press a hotkey (default H) near a comm relay to hail any planet or station on the relay network and browse its comm directory, or message your contacts straight from the Intel screen. Talk, pick up missions and report back without flying there. Nothing can be physically handed over on a remote link: cargo and ship deliveries still need a visit. Configurable in-game via LunaLib (optional). Stores nothing in the save.",
+	"gameVersion": "0.98.5a-RC10",
+	"modPlugin": "rap.RAPModPlugin",
+	"jars": ["jars/RemoteComms.jar"],
+	"utility": true
+}

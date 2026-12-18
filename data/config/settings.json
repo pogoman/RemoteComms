@@ -1,0 +1,50 @@
+{
+	# Remote Comms - fallback defaults (used when LunaLib is not enabled;
+	# with LunaLib, values come live from the in-game mod settings menu)
+
+	# Key that opens the comms console on the campaign map (LWJGL key code, 35 = H).
+	"rap_hotkey": 35,
+
+	# Your fleet must be in range of a working comm relay to open a channel:
+	# in a star system that has one, or in hyperspace near one.
+	# false = radio works from anywhere, to anywhere.
+	"rap_requireRelay": true,
+
+	# How close (light-years) you must be in hyperspace to a system with a working relay.
+	"rap_hyperspaceRangeLY": 3,
+
+	# true = once you are in relay range, you can hail any planet whose own system
+	# also has a working relay (the relays relay). false = only planets in the
+	# system(s) whose relay you are in range of.
+	"rap_networkWide": true,
+
+	# Nothing can be physically handed over on a remote link: while a channel is
+	# open your cargo (not credits, crew or marines) is treated as unavailable, so
+	# deliveries and turn-ins still need docking. false = allow everything.
+	"rap_blockHandovers": true,
+
+	# Add a "Message contact" button to developed contacts in the Intel screen.
+	# Calls follow the same relay rules as hailing a planet.
+	"rap_contactButton": true,
+
+	# Dialog options that hand a ship (or anything else that is not cargo) to the
+	# person you are talking to. Disabled on a remote link while handovers are
+	# blocked; cargo is covered by the cargo lockout. Add option ids from other
+	# mods' rules.csv here.
+	"rap_blockedOptions": [
+		# Kanta's Den: gifts for Kanta
+		"kpHamatsu", "kpZiggurat", "kpRemnantCap", "kpLobster",
+		# Galatia Academy: handing over the Ziggurat
+		"gaPZ_ttHubPayAccept", "gaPZ_ttHubAccept", "gaPZ_diktatComAccept",
+		"gaPZ_diktatComAcceptAfterRefuse", "gaPZ_diktatSurrender",
+		# Nexerelin: selling a ship to a contact
+		"nex_bShip_start", "nex_bShip_pickShip",
+	],
+
+	# Show the hotkey reminder when a game is loaded.
+	"rap_showHint": true,
+
+	# Factions whose worlds can never be hailed or listed, on top of any faction
+	# that is not shown in the intel screen's faction list.
+	"rap_excludedFactions": ["threat"],
+}

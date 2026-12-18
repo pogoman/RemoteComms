@@ -1,0 +1,8 @@
+id,trigger,conditions,script,text,options,notes
+# Remote Comms - remote channel to a market's comm exchange,,,,,,
+rap_openChannel,RAPOpenChannel,,"ShowDefaultVisual
+$menuState = rapRadio 0
+FireAll PopulateOptions","After a short handshake with the relay network, the $entityName comm exchange accepts your connection.",,
+rap_optCommDir,PopulateOptions,$menuState == rapRadio,,,1:rap_commDir:Browse the comm directory,
+rap_optCut,PopulateOptions,$menuState == rapRadio,"SetShortcut rap_cutLink ""ESCAPE""",,100:rap_cutLink:Close the channel,
+rap_commDirSel,DialogOptionSelected,$option == rap_commDir,OpenCommDirectory,You query the exchange and browse the public and otherwise known listings.,,
