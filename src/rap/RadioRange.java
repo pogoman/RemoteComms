@@ -106,12 +106,29 @@ class RadioRange {
 		return Misc.getDistanceLY(fleet.getLocationInHyperspace(), e.getLocationInHyperspace());
 	}
 
+	private static Result cached = null;
+	private static long cachedAt = 0L;
+	private static final long CACHE_NANOS = 250L * 1000L * 1000L;
+
+	/**
+	 * {@link #compute()}, reused for a quarter of a second: the Intel screen asks
+	 * once per colony entry when it draws and sorts the list.
+	 */
+	static Result computeCached() {
+		long now = System.nanoTime();
+		if (cached == null || now - cachedAt > CACHE_NANOS) {
+			cached = compute();
+			cachedAt = now;
+		}
+		return cached;
+	}
+
 	/** Why a channel to this market can not be opened right now, or null if it can. */
 	static String whyUnreachable(MarketAPI market) {
 		if (!eligible(market)) {
 			return market == null ? "Nobody answers." : "The " + market.getName() + " comm exchange is not taking calls.";
 		}
-		Result range = compute();
+		Result range = computeCached();
 		if (!range.inRange) {
 			return "No carrier signal. Your fleet needs to be in a star system with a working comm relay, "
 					+ "or in hyperspace within " + Misc.getRoundedValueMaxOneAfterDecimal(RAPConfig.hyperspaceRangeLY())

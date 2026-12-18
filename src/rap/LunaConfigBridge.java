@@ -17,7 +17,4 @@ class LunaConfigBridge {
 		return LunaSettings.getBoolean(RAPConfig.MOD_ID, key);
 	}
 
-	static Integer getInt(String key) {
-		return LunaSettings.getInt(RAPConfig.MOD_ID, key);
-	}
 }

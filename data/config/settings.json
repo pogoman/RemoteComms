@@ -2,10 +2,7 @@
 	# Remote Comms - fallback defaults (used when LunaLib is not enabled;
 	# with LunaLib, values come live from the in-game mod settings menu)
 
-	# Key that opens the comms console on the campaign map (LWJGL key code, 35 = H).
-	"rap_hotkey": 35,
-
-	# Your fleet must be in range of a working comm relay to open a channel:
+	# Your fleet must be in range of a working comm relay to hail a colony or message a contact:
 	# in a star system that has one, or in hyperspace near one.
 	# false = radio works from anywhere, to anywhere.
 	"rap_requireRelay": true,
@@ -40,9 +37,6 @@
 		# Nexerelin: selling a ship to a contact
 		"nex_bShip_start", "nex_bShip_pickShip",
 	],
-
-	# Show the hotkey reminder when a game is loaded.
-	"rap_showHint": true,
 
 	# Factions whose worlds can never be hailed or listed, on top of any faction
 	# that is not shown in the intel screen's faction list.

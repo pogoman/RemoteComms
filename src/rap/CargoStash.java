@@ -1,6 +1,5 @@
 package rap;
 
-import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CargoAPI;
@@ -15,9 +14,8 @@ import com.fs.starfarer.api.campaign.CargoAPI;
  * put (payments work over comms; crew and marines never leave so nothing that
  * tracks them sees a change).
  *
- * The stash is only ever held while an interaction dialog is open - the game
- * cannot be saved in that state - and {@link Watchdog} restores it if the
- * dialog goes away by any route other than our own "close the channel".
+ * The stash is only ever held while a call is open (the game cannot be saved
+ * in that state); {@link RemoteSession} puts it back when the call ends.
  */
 class CargoStash {
 
@@ -66,18 +64,5 @@ class CargoStash {
 	/** Drop a stash left over from a different game session (a save was loaded). */
 	static void discard() {
 		stash = null;
-	}
-
-	/** Safety net: undoes a remote link if its dialog closed without us noticing. */
-	static class Watchdog implements EveryFrameScript {
-		public boolean isDone() { return false; }
-		public boolean runWhilePaused() { return true; }
-		public void advance(float amount) {
-			if (stash == null && !ContactLinkPlugin.hasOpenLink()) return;
-			if (ContactLinkPlugin.linkClosed() || !Global.getSector().getCampaignUI().isShowingDialog()) {
-				restore();
-				ContactLinkPlugin.cleanUpAfterLink();
-			}
-		}
 	}
 }

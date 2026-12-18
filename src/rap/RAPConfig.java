@@ -36,18 +36,6 @@ public class RAPConfig {
 		}
 	}
 
-	private static int i(String key, int def) {
-		try {
-			if (lunaAvailable()) {
-				Integer v = LunaConfigBridge.getInt(key);
-				if (v != null) return v;
-			}
-			return Global.getSettings().getInt(key);
-		} catch (Throwable t) {
-			return def;
-		}
-	}
-
 	private static boolean b(String key, boolean def) {
 		try {
 			if (lunaAvailable()) {
@@ -60,9 +48,6 @@ public class RAPConfig {
 		}
 	}
 
-	/** LWJGL key code that opens the comms console (35 = H). 0 or less = disabled. */
-	public static int hotkey()               { return i("rap_hotkey", 35); }
-	public static boolean showHint()         { return b("rap_showHint", true); }
 	public static boolean requireRelay()     { return b("rap_requireRelay", true); }
 	public static float hyperspaceRangeLY()  { return Math.max(0f, f("rap_hyperspaceRangeLY", 3f)); }
 	public static boolean networkWide()      { return b("rap_networkWide", true); }

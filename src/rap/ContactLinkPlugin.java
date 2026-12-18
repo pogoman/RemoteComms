@@ -5,9 +5,7 @@ import org.lwjgl.input.Keyboard;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.OptionPanelAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
-import com.fs.starfarer.api.campaign.TextPanelAPI;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
-import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.impl.campaign.RuleBasedInteractionDialogPluginImpl;
 import com.fs.starfarer.api.impl.campaign.intel.contacts.ContactIntel;
@@ -29,15 +27,6 @@ public class ContactLinkPlugin extends RuleBasedInteractionDialogPluginImpl {
 	static final String OPT_RECALL = "rap_contactRecall";
 	static final String OPT_CLOSE = "rap_contactClose";
 
-	/** Entity of the call in progress, so it can be cleaned up however the dialog closes. */
-	private static SectorEntityToken openLink = null;
-	/**
-	 * The call's dialog. A call opened from the Intel screen is a sub-dialog of
-	 * that screen, so "is a dialog showing" stays true after it closes: ask the
-	 * dialog itself instead.
-	 */
-	private static InteractionDialogAPI linkDialog = null;
-
 	private final PersonAPI person;
 	private final SectorEntityToken entity;
 	private final ContactIntel intel;
@@ -55,22 +44,12 @@ public class ContactLinkPlugin extends RuleBasedInteractionDialogPluginImpl {
 	@Override
 	public void init(InteractionDialogAPI dialog) {
 		this.dialog = dialog;
-		openLink = entity;
-		linkDialog = dialog;
 
-		// keeps the colony's own docking menu out of the way when the conversation ends
-		entity.getMemoryWithoutUpdate().set("$menuState", MENU_STATE, 0f);
-
-		TextPanelAPI text = dialog.getTextPanel();
 		MarketAPI market = entity.getMarket();
-		text.addPara("You route a call through the relay network to %s " + market.getOnOrAt() + " %s.",
-				Misc.getHighlightColor(), person.getNameString(), market.getName());
-		if (RAPConfig.blockHandovers()) {
-			text.addPara("Remote link: you can talk, agree terms and move credits, but nothing can be "
-					+ "handed over. Your cargo holds are out of reach until the channel closes.",
-					Misc.getGrayColor());
-			CargoStash.stash();
-		}
+		dialog.getTextPanel().addPara("You route a call through the relay network to %s "
+				+ market.getOnOrAt() + " %s.", Misc.getHighlightColor(), person.getNameString(), market.getName());
+		// the colony's "$menuState" keeps its docking menu out of the way when the conversation ends
+		RemoteSession.begin(dialog, entity, MENU_STATE);
 
 		entity.setActivePerson(person);
 		super.init(dialog);
@@ -125,7 +104,7 @@ public class ContactLinkPlugin extends RuleBasedInteractionDialogPluginImpl {
 	}
 
 	private void close() {
-		cleanUpAfterLink();
+		RemoteSession.end();
 		dialog.dismiss();
 		if (ui != null) {
 			try {
@@ -135,34 +114,5 @@ public class ContactLinkPlugin extends RuleBasedInteractionDialogPluginImpl {
 				// the intel screen may already be gone; nothing to refresh
 			}
 		}
-	}
-
-	static boolean hasOpenLink() {
-		return openLink != null;
-	}
-
-	/** True once the call's dialog has been closed, by any route. */
-	static boolean linkClosed() {
-		return openLink != null && linkDialog != null && linkDialog.isBeingDismissed2();
-	}
-
-	/** Gives the cargo back and resets the colony the call went through. Safe to call twice. */
-	static void cleanUpAfterLink() {
-		CargoStash.restore();
-		SectorEntityToken entity = openLink;
-		openLink = null;
-		linkDialog = null;
-		if (entity == null) return;
-		entity.setActivePerson(null);
-		MemoryAPI memory = entity.getMemoryWithoutUpdate();
-		if (MENU_STATE.equals(memory.getString("$menuState"))) {
-			memory.unset("$menuState");
-		}
-	}
-
-	/** Drop state left over from a different game session (a save was loaded). */
-	static void forget() {
-		openLink = null;
-		linkDialog = null;
 	}
 }

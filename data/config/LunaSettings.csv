@@ -1,7 +1,4 @@
 fieldID,fieldName,fieldType,defaultValue,secondaryValue,fieldDescription,minValue,maxValue,tab
-rap_generalHeader,,Header,Comms Console,,,,,
-rap_hotkey,Hotkey,Keycode,35,,"Key that opens the comms console on the campaign map.",,,
-rap_showHint,Show Hotkey Reminder,Boolean,true,,"Show a short reminder of the hotkey when a game is loaded.",,,
 rap_rangeHeader,,Header,Range,,,,,
 rap_requireRelay,Require Comm Relay,Boolean,true,,"Your fleet must be in range of a working comm relay to open a channel: in a star system that has one, or in hyperspace near one. Off = radio works from anywhere, to anywhere.",,,
 rap_hyperspaceRangeLY,Hyperspace Range (LY),Double,3,,"How close (in light-years) you must be in hyperspace to a system with a working comm relay.",0,30,
